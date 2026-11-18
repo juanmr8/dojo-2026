@@ -91,6 +91,14 @@ EOT
 mkdir -p docs
 ln -s ../../../docs/agents/coding-standards.md docs/coding-standards.md
 
+# Tailwind's source scan follows the docs symlink out of the app and
+# Turbopack refuses files outside its root: keep docs/ out of the scan.
+if [ -f app/globals.css ]; then
+  printf "\n@source not '../docs';\n" >> app/globals.css
+else
+  echo "note: app/globals.css not found; add @source not '../docs'; by hand"
+fi
+
 cat > README.md <<EOT
 # ${SLUG}
 
@@ -100,6 +108,16 @@ What this piece explores: (one line)
 pnpm dev
 \`\`\`
 EOT
+
+# Every piece gets tweakit, Juan's dev panels (Tuner, Timeline, Tree),
+# read live from ~/dev/3. tools/tweakit; production builds get a stub.
+# Load mode; tune-animation moves it to scroll when the piece needs it.
+TWEAKIT_WIRE="$(dirname "$(dirname "$ROOT_DIR")")/3. tools/tweakit/scripts/install.sh"
+if [ -f "$TWEAKIT_WIRE" ]; then
+  bash "$TWEAKIT_WIRE" "$TARGET_DIR"
+else
+  echo "note: tweakit not found at ${TWEAKIT_WIRE%/scripts/install.sh}; no dev panels wired"
+fi
 
 echo
 echo "✅ apps/${SLUG} ready"

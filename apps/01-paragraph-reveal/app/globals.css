@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "../ui/ui.css"; /* the panels' theme, a copy of tweakit/src/theme.css */
+/* Live dev tools (tweakit): scan their classes. A missing folder is
+   harmless here (unlike @import, which would fail the build). */
+@source "../../../../../3. tools/tweakit/src";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}

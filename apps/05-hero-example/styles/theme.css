@@ -1,0 +1,82 @@
+/* Theme: marquee keyframes, then the Tailwind @theme and @theme inline bridges */
+
+/* Top level, not in @theme: emission must not hang on a keyframe/--animate-* name match */
+/* One copy's share of the track: copy 2 lands where copy 1 began, a seamless loop */
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-100% / var(--marquee-repeats)));
+  }
+}
+
+/* Counts in tiles: grid-span tiles overflow a full-width track, so 100% is a screen */
+@keyframes marquee-galleri {
+  to {
+    transform: translateX(
+      calc(
+        -1 * (var(--galleri-tile) + var(--galleri-seam)) * var(--galleri-frames)
+      )
+    );
+  }
+}
+
+/* `marquee` on its side; in the marquee-* family so ScrollBoost finds it */
+@keyframes marquee-y {
+  to {
+    transform: translateY(calc(-100% / var(--marquee-repeats)));
+  }
+}
+
+@theme {
+  /* Whole shorthands per band: a longhand override may land before the shorthand */
+  /* Direction is the `reverse` keyword alone; vars resolve on the element that uses them */
+  --animate-marquee-camping: marquee var(--cke-speed-camping) linear infinite
+    reverse;
+  --animate-marquee-key: marquee var(--cke-speed-key) linear infinite;
+  --animate-marquee-europe: marquee var(--cke-speed-europe) linear infinite
+    reverse;
+
+  /* Named into marquee-*: ScrollBoost finds tracks by keyframe name */
+  --animate-marquee-galleri: marquee-galleri var(--galleri-speed) linear
+    infinite;
+
+  --animate-marquee-snacks: marquee-y var(--snack-marquee-speed) linear
+    infinite;
+}
+
+@theme inline {
+  /* inline is load-bearing: --strip-tile is set per track, so the var() must resolve there */
+  --animate-marquee-strip: marquee
+    calc(var(--strip-tile) / var(--strip-rate) * 1s) linear infinite;
+}
+
+@theme inline {
+  /* Expose the tokens to Tailwind utilities (bg-surface-sand, text-dark, font-display …) */
+  --color-surface: var(--surface);
+  --color-surface-light: var(--surface-light);
+  --color-surface-sand: var(--surface-sand);
+  --color-surface-sand-strong: var(--surface-sand-strong);
+  --color-surface-control: var(--surface-control);
+  --color-text-dark: var(--text-dark);
+  --color-text-light: var(--text-light);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-placeholder: var(--text-placeholder);
+  --color-text-error: var(--text-error);
+  --color-border: var(--border);
+  --color-surface-dark: var(--surface-dark);
+  --color-surface-dark-soft: var(--surface-dark-soft);
+  --color-surface-nature: var(--surface-nature);
+  --color-surface-city: var(--surface-city);
+  --color-mosaic-nature: var(--mosaic-nature);
+  --color-mosaic-city: var(--mosaic-city);
+  --color-cke-dot-nature: var(--cke-dot-nature);
+  --color-surface-card: var(--surface-card);
+  --color-surface-frame: var(--surface-frame);
+  --color-surface-card-accent: var(--surface-card-accent);
+  --color-surface-cafe: var(--surface-cafe);
+  --color-surface-nature-deep: var(--surface-nature-deep);
+  --color-surface-sand-warm: var(--surface-sand-warm);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-sticker: var(--font-sticker);
+}

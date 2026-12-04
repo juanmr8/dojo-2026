@@ -1,0 +1,20 @@
+/* BlurTitle (load): per-word blur-in from first paint, values from BLUR_TITLE */
+
+/* Ease is GSAP power1.out as a bezier: keep in step with BLUR_TITLE.transition.ease */
+@media (prefers-reduced-motion: no-preference) {
+  .blur-title-load [data-unit="word"] {
+    animation: blur-title-in var(--blur-title-duration)
+      cubic-bezier(0.5, 1, 0.89, 1) both;
+    animation-delay: calc(
+      var(--load-offset, 0s) + var(--blur-title-delay) + var(--i) * var(--blur-title-stagger)
+    );
+  }
+}
+
+@keyframes blur-title-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--blur-title-blur));
+    translate: 0 var(--blur-title-rise);
+  }
+}

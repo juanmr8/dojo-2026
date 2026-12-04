@@ -1,0 +1,28 @@
+/* Rhythm: the 8px space scale, section padding and stack gaps */
+
+:root {
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --space-4xl: 96px;
+  --space-5xl: 128px;
+
+  /* Off the 8px scale on purpose: 10px padding makes the Boka! chip 38px tall */
+  --space-control: 10px;
+
+  /* Fixed px, not vw: a band that breathes with the window pulls off its type */
+  --section-y-sm: 40px;
+  --section-y-md: 96px;
+  --section-y-lg: 200px;
+  --stack-sm: var(--space-md); /* label → text */
+  --stack-md: var(--space-2xl); /* heading → body */
+  --stack-lg: var(--space-4xl); /* block → block inside a section */
+
+  /* 11vw = 190px on the 1728 canvas; capped so it stops growing past it */
+  --stack-xl: clamp(var(--space-3xl), 11vw, 192px);
+}

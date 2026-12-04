@@ -1,0 +1,172 @@
+/* ─────────────────────────────────────────────────────────────────────
+   Dojo UI — shadcn/ui (radix-nova, neutral, dark) for dev overlays.
+   Imported once from app/globals.css, right after `@import "tailwindcss"`
+   (it needs the same Tailwind pass: @theme, @custom-variant).
+
+   The piece must look the same with or without this file, so:
+   - Theme variables live only inside `.dojo-ui` (the dev tool's root)
+     and inside portaled popper content (tooltip, select), never on
+     :root. Outside, `bg-background` etc. keep meaning what the piece
+     says they mean.
+   - No body / html / `*` base styles. Borders, outline, font and
+     colour are set inside the scope only.
+   - No --radius-* overrides: Tailwind's default radii stay untouched
+     for the piece (the components round 1-2px less than stock shadcn).
+   - `dark:` keeps Tailwind's default (prefers-color-scheme) for the
+     piece and is always on inside the scope: the UI is dark only.
+
+   Source: shadcn@4.21.1 `init -b radix -p nova` + `.dark` values.
+   ──────────────────────────────────────────────────────────────────── */
+
+@import 'tw-animate-css';
+
+/* dark: OS preference for the piece; always on for the dev UI. */
+@custom-variant dark {
+	@media (prefers-color-scheme: dark) {
+		@slot;
+	}
+	&:where(
+		.dojo-ui,
+		.dojo-ui *,
+		[data-radix-popper-content-wrapper] *,
+		[data-slot='select-content'],
+		[data-slot='select-content'] *
+	) {
+		@slot;
+	}
+}
+
+/* State variants the components use (from shadcn/tailwind.css, so the
+   apps don't need the shadcn CLI package as a dependency). */
+@custom-variant data-open {
+	&:where([data-state='open']),
+	&:where([data-open]:not([data-open='false'])) {
+		@slot;
+	}
+}
+@custom-variant data-closed {
+	&:where([data-state='closed']),
+	&:where([data-closed]:not([data-closed='false'])) {
+		@slot;
+	}
+}
+@custom-variant data-checked {
+	&:where([data-state='checked']),
+	&:where([data-checked]:not([data-checked='false'])) {
+		@slot;
+	}
+}
+@custom-variant data-unchecked {
+	&:where([data-state='unchecked']),
+	&:where([data-unchecked]:not([data-unchecked='false'])) {
+		@slot;
+	}
+}
+@custom-variant data-selected {
+	&:where([data-selected='true']) {
+		@slot;
+	}
+}
+@custom-variant data-disabled {
+	&:where([data-disabled='true']),
+	&:where([data-disabled]:not([data-disabled='false'])) {
+		@slot;
+	}
+}
+@custom-variant data-active {
+	&:where([data-state='active']),
+	&:where([data-active]:not([data-active='false'])) {
+		@slot;
+	}
+}
+@custom-variant data-horizontal {
+	&:where([data-orientation='horizontal']) {
+		@slot;
+	}
+}
+@custom-variant data-vertical {
+	&:where([data-orientation='vertical']) {
+		@slot;
+	}
+}
+
+/* `inline` matters: the utility carries var(--primary) itself, so it
+   resolves where it is used (inside the scope), not on :root. */
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--font-heading: var(--ui-font);
+}
+
+@layer base {
+	:where(
+		.dojo-ui,
+		[data-radix-popper-content-wrapper],
+		[data-slot='select-content']
+	) {
+		--background: oklch(0.145 0 0);
+		--foreground: oklch(0.985 0 0);
+		--card: oklch(0.205 0 0);
+		--card-foreground: oklch(0.985 0 0);
+		--popover: oklch(0.205 0 0);
+		--popover-foreground: oklch(0.985 0 0);
+		--primary: oklch(0.922 0 0);
+		--primary-foreground: oklch(0.205 0 0);
+		--secondary: oklch(0.269 0 0);
+		--secondary-foreground: oklch(0.985 0 0);
+		--muted: oklch(0.269 0 0);
+		--muted-foreground: oklch(0.708 0 0);
+		--accent: oklch(0.269 0 0);
+		--accent-foreground: oklch(0.985 0 0);
+		--destructive: oklch(0.704 0.191 22.216);
+		--border: oklch(1 0 0 / 10%);
+		--input: oklch(1 0 0 / 15%);
+		--ring: oklch(0.556 0 0);
+		--radius: 0.625rem;
+		--ui-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+		color-scheme: dark;
+		font-family: var(--ui-font);
+		-webkit-font-smoothing: antialiased;
+	}
+
+	.dojo-ui {
+		color: var(--foreground);
+		line-height: 1.5;
+	}
+
+	/* shadcn's `* { border-border outline-ring/50 }`, scoped. */
+	:where(
+		.dojo-ui,
+		.dojo-ui *,
+		[data-radix-popper-content-wrapper] *,
+		[data-slot='select-content'],
+		[data-slot='select-content'] *
+	) {
+		border-color: var(--border);
+		outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+	}
+}
+
+/* Dev tools sit at the top of the stacking order (z 2147483646-7);
+   portaled content must open above them. Unlayered to beat `z-50`;
+   Radix copies the content's z-index onto its positioning wrapper. */
+:is([data-slot='tooltip-content'], [data-slot='select-content']) {
+	z-index: 2147483647;
+}

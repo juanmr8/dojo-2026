@@ -1,0 +1,88 @@
+/* Colour: primitives, then text, surface, border, scrim and sticker tokens */
+
+:root {
+  /* --- primitives --- */
+  --white: #ffffff;
+  --neutral-50: #fafafa; /* raw — the light chip on photography */
+  --neutral-900: #3b3b3d;
+  --grey-50: #f8f8f8; /* raw — the lightest surface */
+  --grey-300: #d9d9d9; /* raw */
+  --sand-50: #f4f2ee; /* raw — the palest card sand */
+  --sand-100: #ede9e8; /* raw */
+  --sand-150: #e7e2da; /* raw — the warm sauce tile */
+  --mint-200: #d1ddd3; /* raw */
+  --green-400: #aac0ae; /* raw */
+  --green-500: #6c9373; /* raw */
+  --green-700: #445d39; /* raw — the deep forest green */
+  --sky-300: #7bdeff; /* raw */
+  --violet-900: #29005c; /* raw */
+  --ink-900: #231f20; /* raw — darker than --neutral-900 */
+  --coral-500: #f36c54; /* raw */
+  --pink-200: #f5c4d9; /* raw */
+  --red-600: #b42318; /* raw — no artboard source; error ink that sits with --coral-500 */
+
+  /* --- text --- */
+  --text-dark: var(--neutral-900); /* on light surfaces */
+  --text-light: var(--neutral-50); /* on photography and dark surfaces */
+  --text-secondary: #868686; /* raw */
+  /* ~1.4:1 on white, below AA: the label, not the placeholder, carries the meaning */
+  --text-placeholder: var(--grey-300);
+  --text-error: var(--red-600);
+
+  /* --- surface --- */
+  --surface: var(--white);
+  --surface-light: var(--grey-50);
+  --surface-sand: var(--sand-100);
+  /* Hover steps are mixes, so sand and dark cards answer a pointer by the same amount */
+  --surface-sand-strong: color-mix(in srgb, var(--sand-100) 92%, var(--neutral-900));
+  --surface-sand-warm: var(--sand-150);
+  --surface-control: var(--neutral-50);
+  --surface-dark: var(--neutral-900);
+  --surface-dark-soft: color-mix(in srgb, var(--neutral-900) 88%, var(--white));
+  --surface-card: var(--sand-50);
+  --surface-card-accent: var(--green-400);
+  --surface-frame: #f9f2e5; /* raw */
+  --surface-cafe: var(--green-700);
+  /* Campsite pairs: colour tells the two sites apart; repointing a pair re-skins a campsite */
+  --surface-nature: var(--mint-200);
+  --surface-nature-deep: var(--green-700);
+  --surface-city: var(--sand-100);
+  --mosaic-nature: var(--green-500);
+  --mosaic-city: var(--grey-300);
+  --cke-dot-nature: var(--grey-300); /* not --mosaic-city: a marquee dot is not a mosaic tile */
+
+  /* --- texture --- */
+  /* Shipped at 4% alpha; lifted by the filter below */
+  --texture-noise: url("/texture/texture_1.png");
+  /* 4%-alpha flecks → full-contrast dark specks on white */
+  --texture-noise-lift: invert(1) brightness(26);
+  --texture-noise-strength: 0.04; /* the lifted layer at the artboard's 4%, blend darken */
+
+  /* --- border --- */
+  --border: var(--grey-300); /* the one hairline ink: every border, divider and rule */
+  /* --border vanishes into mint, so a darker mint */
+  --border-on-nature: color-mix(in srgb, var(--mint-200), var(--neutral-900) 15%);
+
+  /* --- scrim --- */
+  --scrim: rgb(0 0 0 / 0.4); /* sized for type over photography */
+  --scrim-soft: rgb(0 0 0 / 0.2); /* tonal, nothing set on it */
+  --scrim-strong: rgb(0 0 0 / 0.52);
+  /* Tonal; the dial for soft footage (0.2 brighter, 0.4 darker) */
+  --hero-film-scrim: rgb(0 0 0 / 0.32);
+  --photo-head-scrim: rgb(0 0 0 / 0.32); /* raw */
+  --snack-fade-ink: rgb(0 0 0 / 0.75);
+
+  /* --- stickers: a shape and the ink that reads on it --- */
+  --sticker-falls: var(--sky-300);
+  --sticker-falls-ink: var(--violet-900);
+  --sticker-innovatum: var(--mint-200);
+  --sticker-innovatum-ink: var(--ink-900);
+  --sticker-playgrounds: var(--green-500);
+  --sticker-playgrounds-ink: var(--sand-100);
+  --sticker-saab: var(--coral-500);
+  --sticker-saab-ink: var(--neutral-900);
+  --sticker-overby: var(--pink-200);
+  --sticker-overby-ink: var(--neutral-900);
+  --sticker-halle: var(--grey-300);
+  --sticker-halle-ink: var(--ink-900);
+}

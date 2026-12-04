@@ -1,0 +1,33 @@
+/* Grid: 12-column custom properties, mobile-first (4 → 6 @768 → 12 @1024) */
+
+/* Span maths: N cols = --col * N + --grid-gutter * (N - 1); helpers in src/lib/grid.ts */
+:root {
+  --grid-columns: 4;
+
+  /* 16: the hero's first card hangs from it, so card and h1 share an edge */
+  --grid-margin: 16px;
+  --grid-gutter: 12px;
+  --grid-area: calc(100% - var(--grid-margin) * 2);
+  --col: calc(
+    (var(--grid-area) - var(--grid-gutter) * (var(--grid-columns) - 1)) /
+      var(--grid-columns)
+  );
+}
+
+/* Tablet — md */
+@media (min-width: 768px) {
+  :root {
+    --grid-columns: 6;
+    --grid-margin: 24px;
+    --grid-gutter: 14px;
+  }
+}
+
+/* Desktop — lg. The design canvas. */
+@media (min-width: 1024px) {
+  :root {
+    --grid-columns: 12;
+    --grid-margin: clamp(24px, 1.852vw, 32px); /* 32/1728 */
+    --grid-gutter: clamp(14px, 0.926vw, 16px); /* 16/1728 */
+  }
+}

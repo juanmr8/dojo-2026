@@ -1,0 +1,106 @@
+/* Layout: chrome heights, radii, measures, frames and per-section dims */
+
+:root {
+  /* --- chrome --- */
+  /* Derived from the Boka! chip (--space-control around a nav line); sheet and hero follow */
+  --header-row-h: calc(var(--space-control) * 2 + 1rem * var(--leading-nav));
+  --header-h: calc(var(--space-md) * 2 + var(--header-row-h));
+  --footer-mark: 4.5rem; /* off the space scale: the badge lettering reads from 72px */
+  --nav-card-h: 240px; /* lg only */
+  --lang-menu-w: 176px; /* fixed, or the menu resizes with the chosen language */
+
+  /* --- radii and elevation --- */
+  --radius-sm: 3px; /* card thumbnail */
+  --radius-md: 4px; /* buttons */
+  --radius-lg: 7px; /* cards */
+  --radius-xl: 22px; /* large playing cards; 7px reads square at ~600px */
+  --radius-2xl: 52px; /* full-width bands; lg only, a pill on a phone */
+  /* The one raised surface: the language panel can land on the hero film */
+  --shadow-menu: 0 8px 24px rgb(0 0 0 / 0.12);
+
+  /* --- hero --- */
+  /* Emergency floor for the film, not a design value: near the drawn height it binds on laptops */
+  --hero-media-min: min(42vw, 240px);
+  /* Measure and gap are tuned together: a narrower lead needs less air under it */
+  --hero-lead-measure: 32ch;
+  --hero-lead-gap: var(--space-3xl);
+  /* The film's own ratio; the intro opens on the whole frame from it */
+  --hero-media-ratio: calc(16 / 9);
+
+  /* --- measures (ch: a line length is a fact about the type, not the grid) --- */
+  --band-heading-measure: 12ch; /* stacks the CITY name to three lines */
+  --band-body-measure: 50ch;
+  --city-body-measure: 45ch;
+  --long-text-measure: 65ch; /* caps the clause cell where it outgrows ~65ch */
+  --attractions-body-measure: 50ch;
+  --hitta-lead-measure: 44ch;
+  --food-intro-measure: 48ch;
+  --photo-head-measure: 42ch;
+  --enquiry-measure: var(--band-body-measure);
+  --contact-aside-heading-measure: 20ch;
+  --favourites-blurb-w: 22.375rem; /* a measure: the box lives in the photo, not on the page grid */
+
+  /* --- frames and ratios --- */
+  --galleri-frame: 994 / 693; /* one shape for the whole section */
+  --band-frame: var(--galleri-frame); /* drift of a pixel from the gallery's, so it points there */
+  --cke-photo-frame: 830 / 634;
+  --inline-mark-ratio: 2.027;
+  --cabin-photo-focus: 50% 37%;
+  --trail-card-w: max(7.5rem, 10vw);
+  --trail-card-ratio: calc(3 / 4); /* a number so it can also divide */
+
+  /* --- section dims --- */
+  /* CKE marquee: everything is an em of the size, so the stack scales from one number */
+  --cke-marquee-size: clamp(2.5rem, 7.6839vw, 8.2986rem);
+  --cke-band-pad: 0.29em;
+  --cke-marquee-gap: 0.28em; /* flex gap and trailing pad both, so the seam stays even */
+  --cke-marquee-dot: 0.42em;
+  /* A multiple of the pad: past ~1.5 it eats the capitals below */
+  --cke-band-overlap: calc(var(--cke-band-pad) * 1.3);
+  --cke-photo-offset: calc(var(--space-2xl) + var(--space-xs)); /* 56px: two scale steps, not raw */
+  /* Phone card: the sticker stands proud by the lift; clearance adds the tilted corner (~10px) */
+  --attractions-card-lift: var(--space-lg);
+  --attractions-card-clearance: calc(
+    var(--attractions-card-lift) + var(--space-sm)
+  );
+  --attractions-card-sticker: 4.5rem; /* one height for all six, so they read as one family */
+  /* Fixed head so every card's heading starts at the same y */
+  --attractions-card-head: var(--space-2xl);
+  --attractions-card-tilt: -8deg;
+  /* Spent as trailing padding in each tile, never as a track gap */
+  --galleri-seam: var(--space-xs);
+  /* A floor that keeps the air; content past it still opens the row */
+  --galleri-panel-min: clamp(26rem, 40.1vw, 43.3125rem);
+  --snack-fade: 28cqw; /* cqw resolves against the disc, the container */
+  --food-band-top: var(--stack-xl);
+  --food-mark: 1rem; /* the 16px index ring: inline-mark, menu, seasonal statement */
+  --menu-split-media-inset: calc(var(--space-lg) + var(--space-2xs));
+  --menu-split-text-inset: calc(var(--space-xl) + var(--space-xs));
+  --cabin-rule-inset: calc(var(--space-sm) + 1px);
+  --cabin-spec-gap: calc(var(--space-xs) + var(--space-2xs) / 2);
+  --cabin-marker-gap: calc(var(--space-2xs) + var(--space-2xs) / 2);
+  --photo-head-min-h: clamp(26rem, 37.384vw, 646px); /* 646/1728 */
+  --compact-head-min-h: min(21.528vw, 372px); /* 372/1728; CompactHead and /faq */
+  /* fr, not colSpan(): the ledger's containing block is the seven */
+  --enquiry-ledger-cols: 393fr 280fr 261fr;
+  --enquiry-row-pb: calc(var(--space-lg) + var(--space-2xs));
+  --enquiry-control-size: 14px; /* off-scale on purpose */
+  --contact-tables-cols: 390fr 541fr;
+  /* Two body lines, so one-liners keep the pitch */
+  --contact-address-row-min-h: calc(var(--text-body) * var(--leading-body) * 2 + var(--space-md));
+  --sticky-aside-photo-min-h: var(--space-5xl); /* StickyAside, shared with /faq */
+  /* Dot → own text; under half the item gap so the dot reads as a bullet */
+  --strip-dot-gap: calc(var(--space-sm) - var(--space-2xs) / 2);
+  --strip-item-gap: var(--space-lg); /* spent as trailing padding inside each item */
+  --favourites-unit-top: calc(var(--section-y-md) + var(--stack-xl));
+
+  /* --- marquee mask (a mask reads alpha only: black/transparent mean keep/clear) --- */
+  --marquee-fade: var(--space-lg); /* zeroed under reduced motion in motion.css */
+  --marquee-mask: linear-gradient(
+    to right,
+    transparent,
+    black var(--marquee-fade),
+    black calc(100% - var(--marquee-fade)),
+    transparent
+  );
+}

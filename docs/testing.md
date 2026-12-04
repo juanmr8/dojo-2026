@@ -64,3 +64,8 @@ jsdom test. Move it to the browser column below.
 - A child's layout effect runs before its parent's ref is attached.
   Anything that needs the root element waits for the root's `ready`
   flag, and the test for it is the one that fails when you forget.
+- Read the DOM in an effect, never during render or in `useMemo`. The
+  render that flips `ready` is the same render that rewraps the DOM,
+  so nodes queried during it are already gone. `useTargets` learned
+  it from the first line-level effect; the test is a probe on a root
+  split two ways, asserting every node is still in the document.

@@ -18,6 +18,13 @@
    • Levels nest line > word > char. Lines cannot be known on the
      server: words render flat, get measured by offsetTop after fonts,
      and re-render wrapped in block spans. Width changes re-measure.
+   • `text` may be rich: strings with inline elements (a link, strong,
+     em; rich.ts says which, and how to pass a component's output). Each
+     element is rebuilt around its words on every line it touches, so a
+     link over two lines is two fragments of the same link, and the lines
+     still split. The screen-reader copy keeps the real elements: it holds
+     the one focusable link; the visible fragments are click targets only
+     (tabIndex -1) and show its focus (data-focus, typesplit.css).
 
    <TypeSplit as="h1" text="…" split={['word']}>
      <BlurIn target="word" />
@@ -25,22 +32,27 @@
    ──────────────────────────────────────────────────────────────────── */
 
 import {
+	cloneElement,
 	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
 	useSyncExternalStore,
 	type ElementType,
+	type FocusEvent,
 	type ReactNode,
 } from 'react';
 import { TypeSplitContext, type Level } from './context';
-import { chars, words, type Word } from './tokenize';
+import { richWords } from './rich';
+import { chars, type Word } from './tokenize';
 import './typesplit.css';
 
-type Tag = 'p' | 'span' | 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+type Tag =
+	'p' | 'span' | 'div' | 'dd' | 'dt' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 
 export type TypeSplitProps = {
-	text: string;
+	/** A string, or rich text: strings and inline elements (rich.ts). */
+	text: ReactNode;
 	as?: Tag;
 	split?: readonly Level[];
 	className?: string;
@@ -58,7 +70,7 @@ export function TypeSplit({
 	children,
 }: TypeSplitProps) {
 	const root = useRef<HTMLElement>(null);
-	const tokens = useMemo(() => words(text), [text]);
+	const tokens = useMemo(() => richWords(text), [text]);
 	const wantsChars = split.includes('char');
 	const wantsLines = split.includes('line');
 
@@ -73,7 +85,10 @@ export function TypeSplit({
 		[split, ready, generation]
 	);
 
-	const renderWord = (w: Word, key: number) => (
+	// `joined`: inside an inline element (a link), the space after the word
+	// rides in the word's own box as a no-break space, so the underline
+	// under it moves with the word, behind the mask, never standing alone.
+	const renderWord = (w: Word, key: number, joined = false) => (
 		<span key={key} data-unit='word' className='inline-block'>
 			{wantsChars
 				? chars(w.text).map((c, i) => (
@@ -82,16 +97,62 @@ export function TypeSplit({
 						</span>
 					))
 				: w.text}
+			{joined ? '\u00A0' : null}
 		</span>
 	);
 
 	// Words and the spaces between them. Spaces stay plain text nodes so
-	// the browser wraps and selects them as text, not as boxes.
-	const renderRun = (run: Word[], offset: number) =>
-		run.flatMap((w, i) => [
-			renderWord(w, offset + i),
-			w.spaceAfter ? ' ' : null,
-		]);
+	// the browser wraps and selects them as text, not as boxes. Rich text:
+	// consecutive words in the same element at `depth` are rebuilt inside a
+	// copy of it; the space after its last word falls outside, so an
+	// underline never runs on into the gap.
+	const renderRun = (run: Word[], offset: number, depth = 0): ReactNode[] => {
+		const out: ReactNode[] = [];
+		for (let i = 0; i < run.length;) {
+			const wrap = run[i].wraps?.[depth];
+			if (!wrap) {
+				const joined = depth > 0 && run[i].spaceAfter;
+				out.push(renderWord(run[i], offset + i, joined));
+				if (run[i].spaceAfter && !joined) out.push(' ');
+				i++;
+				continue;
+			}
+			let end = i + 1;
+			while (end < run.length && run[end].wraps?.[depth] === wrap) end++;
+			const inner = run
+				.slice(i, end)
+				.map((w, j, all) =>
+					j === all.length - 1 ? { ...w, spaceAfter: false } : w
+				);
+			const link = wrap.link >= 0;
+			out.push(
+				cloneElement(
+					wrap.el,
+					{
+						key: `w${offset + i}`,
+						// A copy: never a second id, never a second tab stop.
+						id: undefined,
+						...(link && { tabIndex: -1, 'data-link-part': wrap.link }),
+					} as Record<string, unknown>,
+					renderRun(inner, offset + i, depth + 1)
+				)
+			);
+			if (run[end - 1].spaceAfter) out.push(' ');
+			i = end;
+		}
+		return out;
+	};
+
+	// Focus lives on the real link in the screen-reader copy; its visible
+	// fragments show it. Links pair by source order (rich.ts, Wrap.link).
+	const showFocus = (e: FocusEvent<HTMLElement>, on: boolean) => {
+		const links = Array.from(e.currentTarget.querySelectorAll('a[href]'));
+		const i = links.indexOf(e.target);
+		if (i < 0) return;
+		root.current
+			?.querySelectorAll(`[data-link-part="${i}"]`)
+			.forEach(el => el.toggleAttribute('data-focus', on));
+	};
 
 	const body =
 		lines === null
@@ -111,7 +172,13 @@ export function TypeSplit({
 	return (
 		<Tag ref={root} className={className} data-pending={ready ? undefined : ''}>
 			{/* select-none: copying the page must yield the sentence once. */}
-			<span className='sr-only select-none'>{text}</span>
+			<span
+				className='sr-only select-none'
+				onFocus={e => showFocus(e, true)}
+				onBlur={e => showFocus(e, false)}
+			>
+				{text}
+			</span>
 			<span aria-hidden='true'>{body}</span>
 			<TypeSplitContext.Provider value={ctx}>
 				{reducedMotion ? null : children}

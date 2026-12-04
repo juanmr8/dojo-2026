@@ -1,0 +1,95 @@
+/* Motion: cue, eases, parallax, marquee rates, intro clock, reduced motion */
+
+:root {
+  /* --- the ActionButton cue --- */
+  /* At the root, not on .action-button: an ancestor switches the cue and its override must win */
+  --button-cue-duration: 735ms; /* the button's own hover duration: one number, one motion */
+  --button-cue-delay: 0ms; /* sections retune this */
+  --button-fade-duration: 400ms; /* over before the swap settles */
+  --button-fade-ease: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* --- eases --- */
+  /* Expo-out: the CSS half of an entrance moves on the JS half's curve */
+  --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --trail-ease-in: cubic-bezier(0.625, 0.05, 0, 1);
+  --trail-ease-out: cubic-bezier(0.625, 0, 0.875, 0);
+
+  /* --- parallax (sections point their own --*-parallax-travel here) --- */
+  --parallax-travel-lg: 200px; /* full-bleed bands */
+  --parallax-travel-sm: 70px; /* short ~500px frames */
+  --parallax-travel-xs: 42px; /* the gallery's smaller frame */
+  --parallax-ratio: 0.25; /* share of the frame height; unitless because it multiplies */
+
+  /* --- marquee rates: durations, so raise one to slow it; ~40px/s site-wide --- */
+  --cke-speed-camping: 18s;
+  --cke-speed-key: 9s;
+  --cke-speed-europe: 14s;
+  --galleri-speed: 90s; /* one pass of the set */
+  --snack-marquee-speed: 12s;
+  --strip-rate: 40; /* a rate in px/s, unitless so the duration calc can divide it out */
+
+  /* --- scrubs and pins --- */
+  --cke-band-fold: 0.7em; /* extra stacking at scrub start; ~0.9em closes the pile to one band */
+  --cke-fold-open: 1; /* fallback is the open end: no JS or reduced motion land at rest */
+  --attractions-step: 60svh; /* page per attraction; under ~1/3 screen a turn reads as a twitch */
+  /* The flow IS the step: the column moves exactly as far as the wheel */
+  --attractions-flow: var(--attractions-step);
+  /* Walls in flows from the centre line: clear to start, faded out by end */
+  --attractions-wall-start: 0.3;
+  --attractions-wall-end: 0.65;
+  --attractions-rise: 2rem; /* zeroed under reduced motion, with the zoom */
+  --attractions-zoom: 1.08; /* scale/translate compose with the pile's tilt */
+  --attractions-land: 420ms;
+  --pb-reach: 40vw; /* photo-band start offset, well past either row's resting bleed */
+
+  /* --- accommodation slider: one duration/ease drives the clip reveal and the zoom --- */
+  --accommodation-enter-ms: 1277ms;
+  --accommodation-enter-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --accommodation-enter-scale: 1.5; /* unitless: what the picture starts at */
+  --accommodation-slide-ms: 5000ms; /* read off computed style by the slider's timer */
+
+  /* --- hero intro clock (lg only; starts are derived, so a longer step pushes the rest) --- */
+  --intro-window-x: 36%;
+  --intro-window-y: 76%;
+  --intro-1-open: 50%; /* share of each wall's own size */
+  --intro-1-delay: 100ms;
+  --intro-1-duration: 1300ms;
+  --intro-1-ease: var(--intro-ease-in-out-quart);
+  --intro-1-hold: 300ms;
+  --intro-2-duration: 1000ms;
+  --intro-2-ease: var(--intro-ease-in-out-expo);
+  --intro-2-hold: 500ms; /* the pause that sets the pacing */
+  --intro-3-duration: 1000ms;
+  --intro-3-ease: var(--intro-ease-in-out-expo);
+  --intro-4-offset: 0ms; /* non-zero breaks the text's lock to step three */
+  --intro-4-duration: var(--intro-3-duration);
+  --intro-4-ease: var(--intro-3-ease);
+  --intro-slide-y: 100%; /* 100%: the block starts one of its own heights below its place */
+  --intro-text-lead: 600ms; /* the text starts this far before the block has landed */
+  --intro-rule-duration: 600ms;
+  --intro-rule-ease: var(--intro-ease-out-cubic);
+  /* Picture states: first paint, after step 1, after step 2; home is scale 1, no shift */
+  --intro-scale-start: 1.1;
+  --intro-shift-start: 0px 0px;
+  --intro-scale-1: 1.14;
+  --intro-shift-1: 0px 0px;
+  --intro-scale-2: 1.22;
+  --intro-shift-2: 0px 0px;
+  --intro-ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+  --intro-ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --intro-ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+  /* Derived. Not knobs. */
+  --intro-2-start: calc(var(--intro-1-delay) + var(--intro-1-duration) + var(--intro-1-hold));
+  --intro-3-start: calc(var(--intro-2-start) + var(--intro-2-duration) + var(--intro-2-hold));
+  --intro-4-start: calc(var(--intro-3-start) + var(--intro-4-offset));
+  --intro-text-start: calc(var(--intro-4-start) + var(--intro-4-duration) - var(--intro-text-lead));
+}
+
+/* Reduced motion: the marquee mask goes (nothing moves); sticker travel zeroed, the pin stays */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --marquee-fade: 0px;
+    --attractions-rise: 0px;
+    --attractions-zoom: 1;
+  }
+}

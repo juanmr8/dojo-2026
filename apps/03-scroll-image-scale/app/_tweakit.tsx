@@ -17,7 +17,6 @@ import { CONTROLS, ITEM_CONTROLS } from './controls';
 export function TweakitDev({ children }: { children: ReactNode }) {
 	return (
 		<Tweakit
-      gate
 			mode='scroll'
 			gsap={gsap}
 			controls={CONTROLS}

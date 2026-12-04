@@ -2,17 +2,22 @@
 set -euo pipefail
 
 # Usage: install.sh <slug> <load|scroll>
-# Copies the tuner into apps/<slug>/app/_tuner/tuner.tsx and the nature's
-# guidance into apps/<slug>/docs/tuning.md (never overwrites either — a
-# piece may have tweaked its own), then prints the wiring snippet.
+# Copies the nature's guidance into apps/<slug>/docs/tuning.md (never
+# overwriting: Juan annotates it), then wires apps/<slug> to tweakit in
+# that mode. Tweakit (~/dev/3. tools/tweakit) is the single source of truth for the Tuner and the other
+# panels, imported live, never copied. The wiring is
+# tweakit/scripts/install.sh, shared with timeline-it and tweak-component;
+# idempotent, so running both skills wires once. Prints the usage.
 
 SLUG="${1:?usage: install.sh <slug> <load|scroll>}"
 NATURE="${2:?usage: install.sh <slug> <load|scroll>}"
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 SKILL="$ROOT/.claude/skills/tune-animation"
 APP="$ROOT/apps/$SLUG"
+WIRE="$(dirname "$(dirname "$ROOT")")/3. tools/tweakit/scripts/install.sh"
 [ -d "$APP/app" ] || { echo "apps/$SLUG/app not found"; exit 1; }
 [ -f "$SKILL/natures/$NATURE.md" ] || { echo "no natures/$NATURE.md (have: $(ls "$SKILL/natures" | sed 's/.md//' | tr '\n' ' '))"; exit 1; }
+[ -f "$WIRE" ] || { echo "tweakit not found at ${WIRE%/scripts/install.sh}"; exit 1; }
 
 GUIDE="$APP/docs/tuning.md"
 if [ -f "$GUIDE" ]; then
@@ -23,33 +28,32 @@ else
   echo "guidance: $GUIDE (from natures/$NATURE.md)"
 fi
 
-DEST="$APP/app/_tuner/tuner.tsx"
-if [ -f "$DEST" ]; then
-  echo "already installed: $DEST (delete it to reinstall from the template)"
-else
-  mkdir -p "$(dirname "$DEST")"
-  cp "$SKILL/templates/tuner.tsx" "$DEST"
-  echo "installed: $DEST"
-fi
+# Natures beyond load/scroll wire as load (the nearest fit).
+case "$NATURE" in scroll) MODE=scroll ;; *) MODE=load ;; esac
+bash "$WIRE" "$APP" "$MODE"
 
-sed "s/NATURE/$NATURE/" <<'EOT'
+sed "s/NATURE/$MODE/" <<'EOT'
 
-Wire it (app/page.tsx is a server component; put this in a client file):
+The Tuner mounts from app/layout.tsx (<TweakitDev>, app/_tweakit.tsx), around the
+whole page. Restart pnpm dev once. Wire the piece's controls:
 
-  "use client";
-  import { Tuner, fromGsap } from "./_tuner/tuner";
-
-  const CONTROLS = {
+  // app/controls.ts
+  export const CONTROLS = {
     duration: { value: 0.8, min: 0.1, max: 3, step: 0.05 },
     stagger:  { value: 0.04, min: 0, max: 0.3, step: 0.005 },
     blur:     { value: 12, min: 0, max: 40, step: 1 },
     fromBelow: true,
   };
 
-  <Tuner mode="NATURE" controls={CONTROLS}>
-    {(v, api) => <Piece values={v} register={api.register} />}
-  </Tuner>
+  // app/_tweakit.tsx
+  import { CONTROLS } from './controls';
+  <Tweakit mode='NATURE' gsap={gsap} controls={CONTROLS}>   // scroll: spacer={1.5} too
 
-Inside Piece, build the timeline from `values` and hand it over:
-  useEffect(() => { const tl = gsap.timeline(...); register(fromGsap(tl)); return () => tl.kill(); }, [values]);
+  // the piece's client component
+  import { fromGsap, useTuner } from '@juan/tweakit';
+  import type { CONTROLS } from './controls';
+  const { values, api } = useTuner<typeof CONTROLS>();
+
+Build the timeline from `values` and hand it over (load mode):
+  useEffect(() => { const tl = gsap.timeline(...); api.register(fromGsap(tl)); return () => { tl.kill(); }; }, [values, api]);
 EOT

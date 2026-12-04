@@ -1,0 +1,202 @@
+/* ActionButton: the hover arrow swap, then the cue that plays it on trigger */
+
+/* Desktop-only markup: the icon twice (lead + duplicate), the label shifted one icon box */
+.action-button {
+  /* 16px icon + 10px either side; the label slides by exactly this. Scoped per instance */
+  --swap-size: calc(16px + var(--space-control) * 2);
+  --swap-gap: var(--space-2xs);
+  --swap-ease: cubic-bezier(0.625, 0.05, 0, 1);
+  --swap-shift: calc((var(--swap-size) + var(--swap-gap)) * -1);
+
+  gap: var(--swap-gap);
+}
+
+.action-button__icon-wrap {
+  width: var(--swap-size);
+  align-self: stretch;
+  transform-origin: left center;
+  scale: 0;
+  transition: scale 0.6s var(--swap-ease);
+  will-change: transform;
+}
+
+.action-button__icon-wrap.is--duplicate {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 1;
+  transform-origin: right center;
+  scale: 1;
+}
+
+.action-button__icon {
+  rotate: 45deg;
+  transition: rotate 0.6s var(--swap-ease);
+}
+
+.action-button__icon-wrap.is--duplicate .action-button__icon {
+  rotate: 0deg;
+}
+
+.action-button__text-wrap {
+  translate: var(--swap-shift) 0 0;
+  transition: translate 0.6s var(--swap-ease);
+}
+
+/* No hover to resolve (touch, reduced motion): the button rests as drawn */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .action-button:is(:hover, :focus-visible) .action-button__icon-wrap {
+    scale: 1;
+    transition: scale 0.735s 0.05s var(--swap-ease);
+  }
+
+  .action-button:is(:hover, :focus-visible) .action-button__icon-wrap.is--duplicate {
+    scale: 0;
+    transition: scale 0.735s 0.05s var(--swap-ease);
+  }
+
+  .action-button:is(:hover, :focus-visible) .action-button__icon-wrap.is--duplicate .action-button__icon {
+    rotate: 45deg;
+  }
+
+  .action-button:is(:hover, :focus-visible) .action-button__icon {
+    rotate: 0deg;
+    transition: rotate 0.735s 0.05s var(--swap-ease);
+  }
+
+  .action-button:is(:hover, :focus-visible) .action-button__text-wrap {
+    translate: 0 0 0;
+    transition: translate 0.735s 0.05s var(--swap-ease);
+  }
+}
+
+/* --- the cue: the hover swap played backwards, on a trigger instead of a pointer --- */
+/* After the hover rules: equal specificity, so the cue wins. Ends at rest: nothing held forwards */
+/* Triggers: [data-button-cue] (in-view-cue.tsx), .attractions-panel[data-active] (per step) */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  /* [data-cue-armed]: hydrated, motion on. The pose is each keyframe's `from`; drift = a snap */
+  [data-cue-armed]:not([data-button-cue]) .action-button__icon-wrap {
+    scale: 1;
+  }
+
+  [data-cue-armed]:not([data-button-cue])
+    .action-button__icon-wrap.is--duplicate {
+    scale: 0;
+  }
+
+  [data-cue-armed]:not([data-button-cue]) .action-button__icon {
+    rotate: 0deg;
+  }
+
+  [data-cue-armed]:not([data-button-cue])
+    .action-button__icon-wrap.is--duplicate
+    .action-button__icon {
+    rotate: 45deg;
+  }
+
+  [data-cue-armed]:not([data-button-cue]) .action-button__text-wrap {
+    translate: 0 0 0;
+  }
+
+  /* Taking the pose is not a movement: else the 0.6s hover transitions animate into it */
+  [data-cue-armed]:not([data-button-cue])
+    :is(.action-button__icon-wrap, .action-button__icon, .action-button__text-wrap) {
+    transition: none;
+  }
+
+  :is([data-button-cue], .attractions-panel[data-active])
+    .action-button__icon-wrap {
+    animation: button-cue-lead var(--button-cue-duration) var(--swap-ease)
+      calc(var(--load-offset, 0s) + var(--button-cue-delay)) backwards;
+  }
+
+  :is([data-button-cue], .attractions-panel[data-active])
+    .action-button__icon-wrap.is--duplicate {
+    animation: button-cue-rest var(--button-cue-duration) var(--swap-ease)
+      calc(var(--load-offset, 0s) + var(--button-cue-delay)) backwards;
+  }
+
+  :is([data-button-cue], .attractions-panel[data-active])
+    .action-button__icon {
+    animation: button-cue-turn var(--button-cue-duration) var(--swap-ease)
+      calc(var(--load-offset, 0s) + var(--button-cue-delay)) backwards;
+  }
+
+  :is([data-button-cue], .attractions-panel[data-active])
+    .action-button__icon-wrap.is--duplicate
+    .action-button__icon {
+    animation: button-cue-unturn var(--button-cue-duration) var(--swap-ease)
+      calc(var(--load-offset, 0s) + var(--button-cue-delay)) backwards;
+  }
+
+  [data-cue-armed]:not([data-button-cue]) .action-button {
+    opacity: 0;
+  }
+
+  [data-button-cue] .action-button {
+    animation: button-cue-fade var(--button-fade-duration) var(--button-fade-ease)
+      calc(var(--load-offset, 0s) + var(--button-cue-delay)) backwards;
+  }
+
+  :is([data-button-cue], .attractions-panel[data-active])
+    .action-button__text-wrap {
+    animation: button-cue-label var(--button-cue-duration) var(--swap-ease)
+      calc(var(--load-offset, 0s) + var(--button-cue-delay)) backwards;
+  }
+}
+
+@keyframes button-cue-lead {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 0;
+  }
+}
+
+@keyframes button-cue-rest {
+  from {
+    scale: 0;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes button-cue-turn {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 45deg;
+  }
+}
+
+@keyframes button-cue-unturn {
+  from {
+    rotate: 45deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
+
+/* On the chip, not the label, so the label never flickers on mid-slide */
+@keyframes button-cue-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes button-cue-label {
+  from {
+    translate: 0 0 0;
+  }
+  to {
+    translate: var(--swap-shift) 0 0;
+  }
+}

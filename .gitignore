@@ -11,3 +11,6 @@ coverage
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+
+# scratch app, wiped by the copy-section skill
+apps/00-temp/

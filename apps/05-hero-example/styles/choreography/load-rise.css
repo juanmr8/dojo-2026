@@ -1,0 +1,46 @@
+/* Load rise: hero text rising out of a clip mask on load; mask reveal in view */
+
+/* Imported last: :is(.load-rise, …) ties on specificity with the blur-title and cue rules */
+/* The clip runs against the translate so the mask stays put; `backwards` spares focus rings */
+/* Ease is power3.out (MASK_PARAGRAPH.transition.ease) as a bezier: keep them in step */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.load-rise, .load-rise-words [data-unit="word"]) {
+    animation: load-rise var(--rise-duration)
+      cubic-bezier(0.215, 0.61, 0.355, 1) backwards;
+    animation-delay: calc(
+      var(--load-offset, 0s) + var(--rise-delay) + var(--i, 0) * var(--rise-stagger)
+    );
+  }
+}
+
+/* Mask reveal (mask-reveal.tsx): held under its mask until ScrollTrigger sets data-revealed */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .mask-reveal:not([data-revealed]) {
+    translate: 0 var(--rise-distance);
+    clip-path: inset(
+      calc(-1 * var(--rise-bleed) - var(--rise-distance))
+        calc(-1 * var(--rise-bleed))
+        calc(var(--rise-distance) - var(--rise-bleed))
+    );
+  }
+  .mask-reveal[data-revealed] {
+    animation: load-rise var(--rise-duration)
+      cubic-bezier(0.215, 0.61, 0.355, 1) backwards;
+    animation-delay: var(--rise-delay);
+  }
+}
+
+@keyframes load-rise {
+  from {
+    translate: 0 var(--rise-distance);
+    clip-path: inset(
+      calc(-1 * var(--rise-bleed) - var(--rise-distance))
+        calc(-1 * var(--rise-bleed))
+        calc(var(--rise-distance) - var(--rise-bleed))
+    );
+  }
+  to {
+    translate: 0 0;
+    clip-path: inset(calc(-1 * var(--rise-bleed)));
+  }
+}

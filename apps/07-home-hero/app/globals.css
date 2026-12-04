@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@source not '../docs';
+
+/* Figma "Home" (node 249:1402). Colours as the frame names them by role. */
+@theme inline {
+  --color-paper: #ededed;
+  --color-ink: #343232;
+  --color-muted: #979595;
+  --color-lede: #898787;
+  --color-nav: #f9fafb;
+  --font-sans: "Neue Haas Grotesk Display Pro", var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* ── Home hero ────────────────────────────────────────────────────────
+   Units come from <main> (a size container), never 100vw, so a classic
+   scrollbar never makes the strip or the headline wider than the page.
+   --axis    the shared left edge: featured image, nav links, caption values
+   --s       the strip's scale: frame px → page px (strip.ts)
+   --hs      the headline's font size; its width and bleed are in em     */
+
+@layer components {
+  .home-hero-root {
+    container-type: inline-size;
+  }
+
+  .home-hero {
+    --gutter: 16px;
+    --axis: var(--gutter);
+    --s: calc(100cqw / 620);
+    --hs: 15cqw;
+    --hl-left: -0.25em;
+    --hl-width: calc(100% + 0.5em);
+
+    @variant md {
+      --gutter: 32px;
+      --axis: calc(41.667cqw + 24px);
+      --s: calc(100cqw / 1100);
+      --hs: 11cqw;
+    }
+
+    @variant lg {
+      --s: calc(100cqw / 1728);
+      --hs: calc(144.54cqw / 17.28);
+      --hl-left: -0.844em;
+      --hl-width: 17.39em;
+    }
+  }
+
+  /* The first screen ends where the frame's does: the bleed rule sits
+     2.23 headline-ems (322 px at 1728) above the fold, under a 20 px gap. */
+  .home-hero__screen {
+    min-height: calc(100svh - 21px - 2.228 * var(--hs));
+  }
+
+  .home-hero__strip {
+    height: calc(var(--h) * var(--s));
+  }
+
+  .home-hero__img {
+    position: absolute;
+    left: calc(var(--axis) + var(--x) * var(--s));
+    top: calc(var(--y) * var(--s));
+    width: calc(var(--w) * var(--s));
+    height: calc(var(--h) * var(--s));
+    margin: 0;
+  }
+
+  .home-hero__caption {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "lede lede"
+      "meta scroll";
+
+    @variant md {
+      grid-template-columns: calc(var(--axis) - var(--gutter)) minmax(0, 1fr) auto;
+      grid-template-areas: "lede meta scroll";
+
+    }
+  }
+
+  .home-hero__lede {
+    max-width: 307px;
+
+    /* Stops short of the labels hanging left of the axis (24 px clear). */
+    @variant md {
+      max-width: min(307px, calc(var(--axis) - var(--gutter) - 5rem - 41px));
+    }
+  }
+
+  /* Labels hang left of the axis, right-aligned, 17 px off the values. */
+  .home-hero__meta {
+    @variant md {
+      margin-left: calc(-5rem - 17px);
+
+      & dt {
+        text-align: right;
+      }
+    }
+  }
+
+  .home-hero__headline {
+    width: var(--hl-width);
+    margin-left: var(--hl-left);
+    font-size: var(--hs);
+    font-weight: 700;
+    line-height: 0.79;
+    letter-spacing: -0.03em;
+  }
+}

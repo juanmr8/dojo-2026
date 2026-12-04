@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "../ui/ui.css"; /* the panels' theme, a copy of tweakit/src/theme.css */
+/* Live dev tools (tweakit): scan their classes. A missing folder is
+   harmless here (unlike @import, which would fail the build). */
+@source "../../../../../3. tools/tweakit/src";
 
 :root {
   --background: #ffffff;

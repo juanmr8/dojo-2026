@@ -1,0 +1,43 @@
+/* Type: font stacks and the type scale, mobile base with the lg overrides */
+
+:root {
+  /* --- fonts --- */
+  /* Typekit kit id first; geometric fallbacks so an unloaded face degrades in shape. 500 only */
+  --font-display: "itc-avant-garde-gothic-pro", "ITC Avant Garde Gothic Pro",
+    "Century Gothic", "URW Gothic", Futura, sans-serif;
+  --font-body: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  /* Its own token so a licence call on the display face never restyles the stickers */
+  --font-sticker: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica,
+    Arial, sans-serif;
+
+  /* --- scale (mobile base; lg block below) --- */
+  --text-body: 1rem;
+  --leading-body: 1.2;
+  --tracking-body: -0.01em; /* -1% */
+  --text-body-sm: 0.75rem; /* 12px: labels, fine print */
+  --leading-nav: 1.15;
+  --text-display: 3rem;
+  --leading-display: 0.87; /* tight so two lines hold together when the size drops */
+  --tracking-display: -0.04em; /* -4%; heading and lead reuse it */
+  --text-heading: 2rem;
+  --leading-heading: 1;
+  --text-statement: 1.25rem;
+  --leading-statement: 1.08;
+  --tracking-statement: -0.02em;
+  --text-lead: 1.5rem;
+  --leading-lead: 1.1; /* opened on mobile: 1.0 over five lines closes into a block */
+  --text-wordmark: 1.25rem; /* between the nav and the statement step */
+}
+
+/* lg: sizes scale on vw, capped at the artboard; only display and lead change leading */
+@media (min-width: 1024px) {
+  :root {
+    --text-display: clamp(3rem, 5.787vw, 6.25rem); /* 100px at 1728 */
+    --leading-display: 0.91;
+    --text-lead: clamp(1.5rem, 2.4306vw, 2.625rem); /* 42px at 1728 */
+    --leading-lead: 1;
+    --text-heading: clamp(2rem, 3.7vw, 4rem); /* 64px at 1728 */
+    --text-statement: 2rem;
+    --text-wordmark: 1.5rem;
+  }
+}

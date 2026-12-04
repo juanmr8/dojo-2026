@@ -1,29 +1,17 @@
 'use client';
 
-/* The demo page: BlurTitle in every flavour, wired to the dev-only Tuner
-   in scroll mode. Each section is tall enough to enter on its own;
-   scroll through with markers on to see where each one fires. The
-   preset never learns the Tuner exists: it only receives options. */
+/* The demo page: BlurTitle in every flavour, reading the dev-only Tuner
+   (scroll mode, mounted by the layout). Each section is tall enough to
+   enter on its own; scroll through with markers on to see where each
+   one fires. The preset never learns the Tuner exists: it only receives options. */
 
 import { useRef, type RefObject } from 'react';
 import { BlurTitle, type Trigger } from './presets/blur-title';
-import { Tuner, type Values } from './_tuner/tuner';
+import { useTuner } from '@juan/tweakit';
+import { CONTROLS } from './controls';
 
 const TEXT =
 	'Words arrive out of focus and settle one by one, the way a thought does before you can say it.';
-
-const CONTROLS = {
-	duration: { value: 1.1, min: 0.1, max: 3, step: 0.05 },
-	stagger: { value: 0.035, min: 0, max: 0.3, step: 0.005 },
-	delay: { value: 0, min: 0, max: 1, step: 0.05 },
-	blur: { value: 5, min: 0, max: 40, step: 1 },
-	easePower: { value: 1, min: 1, max: 4, step: 1 },
-	startAt: { value: 85, min: 50, max: 100, step: 1 },
-	scrubLag: { value: 0.5, min: 0, max: 2, step: 0.1 },
-	// Off while tuning: scrolling out and back is the replay. Bake as true.
-	once: false,
-	markers: true,
-};
 
 type Flavour = {
 	caption: string;
@@ -32,7 +20,8 @@ type Flavour = {
 	ref?: RefObject<HTMLElement | null>;
 };
 
-function Demo({ values }: { values: Values<typeof CONTROLS> }) {
+function Demo() {
+	const { values } = useTuner<typeof CONTROLS>();
 	const section = useRef<HTMLElement>(null);
 	const start = `top ${values.startAt}%`;
 	const { once, markers } = values;
@@ -96,9 +85,5 @@ function Demo({ values }: { values: Values<typeof CONTROLS> }) {
 }
 
 export function BlurText() {
-	return (
-		<Tuner mode='scroll' spacer={1.5} controls={CONTROLS}>
-			{values => <Demo values={values} />}
-		</Tuner>
-	);
+	return <Demo />;
 }

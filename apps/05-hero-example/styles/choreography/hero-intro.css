@@ -1,0 +1,141 @@
+/* Hero intro: the lg-only, once-per-session load choreography */
+
+/* Clock in tokens/motion.css. Gated on :root:not([data-intro-seen]) (lib/hero-intro.ts) */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  /* `both` then `forwards` only: a backwards fill would win and start the walls half open */
+  :root:not([data-intro-seen]) .hero-intro-wall {
+    animation:
+      intro-wall-open var(--intro-1-duration) var(--intro-1-ease) var(--intro-1-delay) both,
+      intro-wall-out var(--intro-2-duration) var(--intro-2-ease) var(--intro-2-start) forwards;
+  }
+
+  /* One leg per step, on its duration and ease, so the picture moves with walls and frame */
+  :root:not([data-intro-seen]) .hero-intro-media {
+    animation:
+      intro-media-1 var(--intro-1-duration) var(--intro-1-ease) var(--intro-1-delay) both,
+      intro-media-2 var(--intro-2-duration) var(--intro-2-ease) var(--intro-2-start) forwards,
+      intro-media-3 var(--intro-3-duration) var(--intro-3-ease) var(--intro-3-start) forwards;
+  }
+
+  /* The frame holds its opening height for the whole intro, and the block (bg-surface, hero.tsx) slides up over the picture:
+     the picture's visible edge is the block's own top edge, so edge, rule and text cannot drift apart.
+     Animating the height instead ran on the main thread and fell behind the composited slide under load.
+     The hold ends as the block lands and the frame drops back to the box, under the block; the crop is width-bound
+     with object-top, so nothing visible changes. */
+  :root:not([data-intro-seen]) .hero-intro-frame {
+    animation: intro-frame-hold var(--intro-4-duration) linear var(--intro-4-start) backwards;
+  }
+
+  /* Step four rides step three; `both` holds the block one of its heights low from first paint */
+  :root:not([data-intro-seen]) .hero-intro-content {
+    animation: intro-slide var(--intro-4-duration) var(--intro-4-ease)
+      var(--intro-4-start) both;
+
+    /* Everything inside that plays on load starts before the block has landed (--intro-text-lead) */
+    --load-offset: var(--intro-text-start);
+
+    /* The rules ride the slide's own clock: they reach full exactly as the block lands, never ahead of it */
+    --rule-offset: var(--intro-4-start);
+    --intro-rule-duration: var(--intro-4-duration);
+    --intro-rule-ease: var(--intro-4-ease);
+  }
+
+  /* Before Lenis mounts the window would scroll under the intro; once `.lenis` is on, hero-intro-lock.tsx holds it via `.lenis-stopped` */
+  :root:not([data-intro-seen]):not(.lenis) {
+    overflow: clip;
+  }
+
+  /* Seen: the walls would stand still on the picture, so they go. */
+  :root[data-intro-seen] .hero-intro-wall {
+    display: none;
+  }
+
+  /* The rules arrive with the slide (at 0, on their own duration, once the intro has been seen) */
+  .hero-intro-content::before,
+  .hero-rule {
+    animation: intro-rule-in var(--intro-rule-duration) var(--intro-rule-ease)
+      var(--rule-offset, 0s) backwards;
+  }
+}
+
+/* --wall-x / --wall-y (-1, 0 or 1, set per wall in hero.tsx): one keyframe pair, four walls */
+@keyframes intro-wall-open {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: calc(var(--wall-x, 0) * var(--intro-1-open))
+      calc(var(--wall-y, 0) * var(--intro-1-open));
+  }
+}
+
+@keyframes intro-wall-out {
+  from {
+    translate: calc(var(--wall-x, 0) * var(--intro-1-open))
+      calc(var(--wall-y, 0) * var(--intro-1-open));
+  }
+  to {
+    translate: calc(var(--wall-x, 0) * 100%) calc(var(--wall-y, 0) * 100%);
+  }
+}
+
+@keyframes intro-media-1 {
+  from {
+    scale: var(--intro-scale-start, 1);
+    translate: var(--intro-shift-start, 0px 0px);
+  }
+  to {
+    scale: var(--intro-scale-1, 1);
+    translate: var(--intro-shift-1, 0px 0px);
+  }
+}
+
+@keyframes intro-media-2 {
+  from {
+    scale: var(--intro-scale-1, 1);
+    translate: var(--intro-shift-1, 0px 0px);
+  }
+  to {
+    scale: var(--intro-scale-2, 1);
+    translate: var(--intro-shift-2, 0px 0px);
+  }
+}
+
+@keyframes intro-media-3 {
+  from {
+    scale: var(--intro-scale-2, 1);
+    translate: var(--intro-shift-2, 0px 0px);
+  }
+  to {
+    scale: 1;
+    translate: none;
+  }
+}
+
+/* Opens at the film ratio off the width (100cqw: the box is a container), held until the block has landed */
+@keyframes intro-frame-hold {
+  from,
+  to {
+    height: min(
+      calc(100cqw / var(--hero-media-ratio)),
+      calc(100svh - var(--header-h))
+    );
+  }
+}
+
+@keyframes intro-slide {
+  from {
+    translate: 0 var(--intro-slide-y);
+  }
+  to {
+    translate: none;
+  }
+}
+
+/* From nothing to each rule's own colour: a border, or the drawn line's fill. */
+@keyframes intro-rule-in {
+  from {
+    border-color: transparent;
+    background-color: transparent;
+  }
+}

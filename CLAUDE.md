@@ -34,6 +34,11 @@ back to its source, never stay in a piece. All of it → `foundations`.
 - A piece is done and goes on the portfolio → `to-lab`.
 - Tuning a piece's motion by eye ("tune this", "expose the values") →
   `tune-animation`: dev-only panel, load or scroll mode.
+- "Timeline it", or what animates when in a piece → `timeline-it`:
+  dev-only bar per animation (GSAP, Motion, CSS) by delay and duration.
+- `apps/00-temp` is scratch, gitignored, wiped on every run of the
+  global `copy-section` skill (a section copied in from another
+  codebase, media greyed out). Tune and timeline it like any piece.
 
 ## Conventions
 

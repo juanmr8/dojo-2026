@@ -7,3 +7,20 @@
 		opacity: 0;
 	}
 }
+
+/* A decoration does not reach into inline-block boxes, and every split
+   word is one: the words of a split link take the link's underline
+   themselves, so it rises with them out of the mask. The space between
+   two words rides in the first word's box (typesplit.tsx, `joined`). */
+a [data-unit='word'] {
+	text-decoration: inherit;
+}
+
+/* A split link. The focusable link is the real one in the screen-reader
+   copy, which has no box to draw a ring on; TypeSplit marks the link's
+   visible fragments (one per line) with data-focus while it holds focus,
+   and they draw the ring. */
+[data-link-part][data-focus] {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}

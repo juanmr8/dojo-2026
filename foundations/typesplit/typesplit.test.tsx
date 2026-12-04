@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { TypeSplit } from './typesplit';
@@ -93,6 +93,31 @@ describe('TypeSplit accessibility and SEO contract', () => {
 		expect(seen.at(-1)).toEqual(['Words', 'arrive', 'out', 'of', 'focus']);
 	});
 
+	it('hands effects the line nodes and the words inside them on a line-split root', async () => {
+		// The render that flips `ready` is the one that wraps words into
+		// lines, so targets read during that render would be stale. Both
+		// levels must come back as nodes that are still in the document.
+		let lines: HTMLElement[] | null = null;
+		let words: HTMLElement[] | null = null;
+		function Probe() {
+			lines = useTargets('line');
+			words = useTargets('word');
+			return null;
+		}
+		render(
+			<TypeSplit text={TEXT} split={['line', 'word']}>
+				<Probe />
+			</TypeSplit>
+		);
+		await settle();
+		expect(lines).toHaveLength(1);
+		expect(words).toHaveLength(5);
+		for (const el of [...lines!, ...words!]) {
+			expect(document.contains(el)).toBe(true);
+		}
+		expect(lines![0].contains(words![0])).toBe(true);
+	});
+
 	it('wraps words in lines when asked (jsdom lays everything on one line)', async () => {
 		const { container } = render(
 			<TypeSplit text={TEXT} split={['line', 'word']} />
@@ -102,5 +127,74 @@ describe('TypeSplit accessibility and SEO contract', () => {
 		expect(lines).toHaveLength(1);
 		expect(lines[0].querySelectorAll('[data-unit="word"]')).toHaveLength(5);
 		expect(lines[0].textContent).toBe(TEXT);
+	});
+});
+
+describe('TypeSplit rich text', () => {
+	const RICH = (
+		<>
+			Read{' '}
+			<a href='/catalogue' id='cat'>
+				the whole <em>catalogue</em>
+			</a>{' '}
+			today.
+		</>
+	);
+
+	it('keeps the real link in the screen-reader copy as the one tab stop', () => {
+		const { container } = render(<TypeSplit text={RICH} />);
+		const link = within(container).getByRole('link', {
+			name: 'the whole catalogue',
+		});
+		expect(container.querySelector('.sr-only')?.contains(link)).toBe(true);
+		const tabbable = Array.from(container.querySelectorAll('a[href]')).filter(
+			a => a.getAttribute('tabindex') !== '-1'
+		);
+		expect(tabbable).toEqual([link]);
+		expect(container.querySelectorAll('#cat')).toHaveLength(1);
+	});
+
+	it('splits the words inside the link and rebuilds it around them', async () => {
+		const { container } = render(<TypeSplit text={RICH} />);
+		await settle();
+		const visual = container.querySelector('[aria-hidden="true"]')!;
+		expect(visual.querySelectorAll('[data-unit="word"]')).toHaveLength(5);
+		const part = visual.querySelector('a')!;
+		expect(part).toHaveAttribute('tabindex', '-1');
+		expect(part).toHaveAttribute('data-link-part', '0');
+		expect(part).toHaveAttribute('href', '/catalogue');
+		expect(part).not.toHaveAttribute('id');
+		expect(part.querySelectorAll('[data-unit="word"]')).toHaveLength(3);
+		expect(part.querySelector('em [data-unit="word"]')).toHaveTextContent(
+			'catalogue'
+		);
+	});
+
+	it('rides spaces inside the link in the word box, and leaves the one after it outside', () => {
+		const { container } = render(<TypeSplit text={RICH} />);
+		const part = container.querySelector('[aria-hidden="true"] a')!;
+		const units = Array.from(part.querySelectorAll('[data-unit="word"]'));
+		expect(units.map(u => u.textContent)).toEqual([
+			'the\u00A0',
+			'whole\u00A0',
+			'catalogue',
+		]);
+		expect(part.nextSibling?.textContent).toBe(' ');
+	});
+
+	it('mirrors the real link focus on its visible fragments', () => {
+		const { container } = render(<TypeSplit text={RICH} />);
+		const part = container.querySelector('[data-link-part="0"]')!;
+		const link = within(container).getByRole('link');
+		fireEvent.focus(link);
+		expect(part).toHaveAttribute('data-focus');
+		fireEvent.blur(link);
+		expect(part).not.toHaveAttribute('data-focus');
+	});
+
+	it('server HTML carries the split link once per line and no extra words', () => {
+		const html = renderToString(<TypeSplit text={RICH} />);
+		expect(html.match(/data-unit="word"/g)).toHaveLength(5);
+		expect(html.match(/data-link-part="0"/g)).toHaveLength(1);
 	});
 });

@@ -8,13 +8,18 @@
            flags and combining accents stay whole. Never split('').
    ──────────────────────────────────────────────────────────────────── */
 
+import type { Wrap } from './rich';
+
 export type Word = {
 	text: string;
 	/** A space follows this token in the source. False after "self-". */
 	spaceAfter: boolean;
+	/** Rich text only: the inline elements around the word, outer to
+	    inner (rich.ts). Shared by reference across a run's words. */
+	wraps?: readonly Wrap[];
 };
 
-const DASH_BREAK = /(?<=[-‐‑–—])/;
+export const DASH_BREAK = /(?<=[-‐‑–—])/;
 
 export function words(input: string): Word[] {
 	const parts = input.trim().split(/\s+/).filter(Boolean);

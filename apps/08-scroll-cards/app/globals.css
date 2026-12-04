@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/* The artboard's palette and type (Figma 967:887). Light only: the
+   design is an orange field with paper cards. FFF Acid Grotesk is a
+   trial font installed on Juan's machine, read as a local system font,
+   never shipped (public repo); elsewhere Geist stands in. */
+@theme {
+	--color-flame: #ff3f00;
+	--color-signal: #ff2f19;
+	--color-paper: #fef8f5;
+	--font-display: 'FFF Acid Grotesk', var(--font-geist-sans), sans-serif;
+	--font-mono: var(--font-roboto-mono), ui-monospace, monospace;
+}
+
+/* The artboard unit: 1px at the 2219px artboard and wider, scaled down
+   with the viewport below it, so the desktop card keeps its proportions. */
+:root {
+	--u: min(1px, 100vw / 2219);
+}
+
+body {
+	background: var(--color-flame);
+	color: var(--color-signal);
+}
+
+@source not '../docs';

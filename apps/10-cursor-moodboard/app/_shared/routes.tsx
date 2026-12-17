@@ -34,16 +34,16 @@ export function RouteList({ current }: { current: RouteName }) {
 	return (
 		<nav
 			aria-label='Modes'
-			className='pointer-events-auto fixed bottom-5 left-1/2 z-30 flex -translate-x-1/2 gap-0.5 rounded-full border border-white/10 bg-black/40 p-0.5 font-mono text-[11px] leading-none lowercase backdrop-blur-sm'
+			className='pointer-events-auto fixed bottom-8 left-1/2 z-30 flex -translate-x-1/2 gap-1 rounded-full border border-white/25 bg-black/70 p-1 font-mono text-sm leading-none tracking-wide lowercase shadow-[0_8px_32px_rgba(0,0,0,0.6)] backdrop-blur-md'
 		>
 			{ROUTES.map(({ name, href }, index) => (
 				<Link
 					key={name}
 					href={href}
 					aria-current={name === current ? 'page' : undefined}
-					className='text-muted rounded-full px-3 py-1.5 transition-colors hover:text-white aria-[current=page]:bg-white aria-[current=page]:text-black'
+					className='rounded-full px-5 py-2.5 text-white/70 transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:bg-white aria-[current=page]:text-black'
 				>
-					<span className='opacity-50'>{index + 1} </span>
+					<span className='opacity-40'>{index + 1} </span>
 					{name}
 				</Link>
 			))}

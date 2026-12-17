@@ -1,6 +1,6 @@
 /* The surface every page renders: the dark pointer surface (main) with
    the field's canvas over it, viewport-sized and click-through, and the
-   index of pages. The canvas carries the muted grey as its text colour
+   mode switch. The canvas carries the muted grey as its text colour
    so a page can read the token back (getComputedStyle) instead of
    repeating it. Under prefers-reduced-motion the canvas is hidden:
    no field, just the dark page and the index. */

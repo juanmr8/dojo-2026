@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 /* The mode switch: one segmented pill, bottom centre on every page,
-   the open mode filled. The keys 1 to 4 switch too. Only the pill takes
+   the open mode filled. The keys 1 to 5 switch too. Only the pill takes
    the pointer, so the surface under it keeps driving the field. */
 
 export const ROUTES = [
@@ -13,6 +13,7 @@ export const ROUTES = [
 	{ name: 'still', href: '/still' },
 	{ name: 'type', href: '/type' },
 	{ name: 'burst', href: '/burst' },
+	{ name: 'glass', href: '/glass' },
 ] as const;
 
 export type RouteName = (typeof ROUTES)[number]['name'];

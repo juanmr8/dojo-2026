@@ -7,7 +7,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
 	title: '10 · Cursor moodboard',
 	description:
-		'Cursor-driven image fields in four variations: a drifting lattice, a still one the pointer reveals, a typographic reveal and a radial burst.',
+		'Cursor-driven fields in five variations: a drifting lattice, a still one the pointer reveals, a typographic reveal, a radial burst and grainy glass steps the pointer uncovers.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

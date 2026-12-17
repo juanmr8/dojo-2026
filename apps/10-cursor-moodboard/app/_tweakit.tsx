@@ -19,6 +19,7 @@ import type { ReactNode } from 'react';
 import './_tweakit/drafts.css';
 import { CONTROLS as DRIFT } from './controls';
 import { CONTROLS as BURST } from './burst/controls';
+import { CONTROLS as GLASS } from './glass/controls';
 import { CONTROLS as STILL } from './still/controls';
 import { CONTROLS as TYPE } from './type/controls';
 
@@ -29,6 +30,7 @@ const BY_ROUTE: Record<string, Controls> = {
 	'/still': STILL,
 	'/type': TYPE,
 	'/burst': BURST,
+	'/glass': GLASS,
 };
 
 const controlsFor = (path: string) => BY_ROUTE[path] ?? DRIFT;

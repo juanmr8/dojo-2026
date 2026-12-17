@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+/* Two colours: the dark surface the photo field drifts over, on the
+   whole document so overscroll and anything outside <main> match, and
+   the grey of the page index. */
+@theme inline {
+	--color-bg: #121212;
+	--color-muted: #8a8a8a;
+}
+
+html {
+	background: var(--color-bg);
+}
+
+@source not '../docs';

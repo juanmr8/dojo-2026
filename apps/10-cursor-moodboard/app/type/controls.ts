@@ -57,9 +57,9 @@ export const CONTROLS = {
 	/** Grey level of the muted letters, 0 black to 1 white, drawn
 	    opaque: thin glyphs under grain vanish when translucent. */
 	mutedLevel: { value: 0.5, min: 0.05, max: 0.95, step: 0.01 },
-	/** Ghost cell's strength over the page. Barely there: felt more
-	    than seen. */
-	ghostAlpha: { value: 0.08, min: 0, max: 0.4, step: 0.01 },
+	/** Ghost cell's strength over the page. 0: nothing outside the muted
+	    ring. At 1:1 even 0.08 reads as a blocky grey halo. */
+	ghostAlpha: { value: 0, min: 0, max: 0.4, step: 0.01 },
 
 	/** Share of white blocks that carry a black letter; the rest are
 	    plain white, the mass the letters sit in. */

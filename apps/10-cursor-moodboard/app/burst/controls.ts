@@ -12,23 +12,23 @@ export const CONTROLS = {
 	/** Tile width at scale 1, px, before tileScale. */
 	cellSize: { value: 98, min: 60, max: 260, step: 2 },
 	/** Tile size near the pointer, × cellSize. */
-	tileScale: { value: 1.15, min: 0.5, max: 3, step: 0.05 },
+	tileScale: { value: 2.35, min: 0.5, max: 3, step: 0.05 },
 
 	/** Heading of the stream, degrees: 0 right, 90 up, 180 left, 270
 	    down. One wind for every tile. */
-	direction: { value: 90, min: 0, max: 360, step: 1 },
+	direction: { value: 332, min: 0, max: 360, step: 1 },
 	/** Width of the fan around the heading, degrees; each tile takes a
 	    fixed angle inside it. 0: a single file; wide: a spray. */
-	spread: { value: 30, min: 0, max: 180, step: 1 },
+	spread: { value: 164, min: 0, max: 180, step: 1 },
 	/** Speed with the pointer still, px/s. */
-	baseSpeed: { value: 40, min: 0, max: 600, step: 1 },
+	baseSpeed: { value: 222, min: 0, max: 600, step: 1 },
 	/** Share of the pointer's speed added to the flow. A swipe should
 	    make the stream gush, not jump. */
 	speedGain: { value: 0, min: 0, max: 3, step: 0.01 },
 	/** Seconds the added speed takes to build and to die away. */
 	speedDecay: { value: 0.24, min: 0.05, max: 2, step: 0.01 },
 	/** Tiles born per second. Low: a slow trail; high: a fountain. */
-	spawnRate: { value: 9, min: 0.5, max: 30, step: 0.5 },
+	spawnRate: { value: 28, min: 0.5, max: 30, step: 0.5 },
 
 	/** Within this distance of the pointer a tile is at full size, px. */
 	peakRadius: { value: 40, min: 40, max: 800, step: 2 },

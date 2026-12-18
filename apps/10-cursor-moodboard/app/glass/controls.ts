@@ -112,9 +112,9 @@ export const CONTROLS = {
 	/** Rings, as a share of the way from the lens centre (0) to the
 	    outer radius (1), noise included: the lit ring, the glass at full
 	    light, the lamp shining through it, up to here… */
-	litUntil: { value: 0.8, min: 0, max: 1, step: 0.01 },
+	litUntil: { value: 0.84, min: 0, max: 1, step: 0.01 },
 	/** …then the muted ring, dim grey and grainy; past this, ghost. */
-	mutedUntil: { value: 0.74, min: 0, max: 1, step: 0.01 },
+	mutedUntil: { value: 0.63, min: 0, max: 1, step: 0.01 },
 	/** Brightness of the muted ring, × the lit one. */
 	mutedLevel: { value: 0.32, min: 0, max: 1, step: 0.01 },
 	/** Share of the muted ring punched out to black: the empty cells. */

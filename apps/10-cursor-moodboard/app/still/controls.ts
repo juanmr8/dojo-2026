@@ -9,7 +9,7 @@ export const CONTROLS = {
 	cellSize: { value: 130, min: 60, max: 260, step: 2 },
 	/** Tile size at full scale, × the cell. Above 1 the tiles under the
 	    pointer pile up; they come apart as they shrink. */
-	tileScale: { value: 2, min: 0.8, max: 3, step: 0.05 },
+	tileScale: { value: 2.3, min: 0.8, max: 3, step: 0.05 },
 	/** Every tile's ratio, width ÷ height; photos are cover-cropped. */
 	aspect: { value: 1.15, min: 0.5, max: 2, step: 0.05 },
 	/** Lattice rotation, degrees. 45: a diamond; photos stay upright. */
@@ -30,7 +30,7 @@ export const CONTROLS = {
 	/** Seconds the lens takes to catch the pointer. */
 	lensLag: { value: 0.3, min: 0, max: 1.2, step: 0.01 },
 	/** Seconds a tile takes to grow toward what the lens asks. */
-	scaleUpDuration: { value: 0.25, min: 0.05, max: 1.5, step: 0.01 },
+	scaleUpDuration: { value: 0.14, min: 0.05, max: 1.5, step: 0.01 },
 	/** Seconds a tile takes to shrink back to nothing once passed. */
 	scaleDownDuration: { value: 0.4, min: 0.05, max: 1.5, step: 0.01 },
 } satisfies Controls;

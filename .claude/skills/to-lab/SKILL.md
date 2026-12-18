@@ -84,13 +84,18 @@ var → stop and hand Juan the export line.
    },
    ```
 
-   **The new piece lands at the centre of the cluster** (`CLUSTER` is
-   3600×2600, centre 1800×1300), never at an edge: the newest work is
-   what the Lab opens on. Keep the piece's aspect (w ≈ 260–460), place
-   it around the centre, and move the neighbours outward to make room,
-   as few as possible, keeping ≥ 40 units between every pair including
-   neighbours wrapped across the cluster edges, and no new holes at
-   the rim. The overlap test is the judge, the 40-unit gap is the rule.
+   **The new piece is the LAST entry and lands at the centre of the
+   cluster** (`CLUSTER` is 3600×2600, centre 1800×1300), never at an
+   edge. The Lab opens centred on the last entry on every viewport
+   (`lab-canvas` hands its rect to the renderer as `focus`), so the
+   order is what puts the newest work on screen first; the central
+   rect is what makes the composition around it read whole, on desktop
+   where the cluster shows around it and on a phone where the window
+   is tighter. Keep the piece's aspect (w ≈ 260–460), place it around
+   the centre, and move the neighbours outward to make room, as few as
+   possible, keeping ≥ 40 units between every pair including neighbours
+   wrapped across the cluster edges, and no new holes at the rim. The
+   overlap test is the judge, the 40-unit gap is the rule.
 
 6. **Verify.** In jmr_v2: `pnpm test:run app/lab` then `pnpm lint`.
    Red → fix the entry (usually the rect), never the tests. If the
